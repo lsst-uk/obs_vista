@@ -1,8 +1,11 @@
 """Check that the pipelines and their config overrides load against the installed stack.
 
-Building the pipeline graph imports every task and applies every config file in
-config/<profile>, so renamed or removed config fields in a new stack release
-show up here.
+Each labelled subset (step1, step2, ...) is built as it would be run, e.g.
+``pipetask run -p DRP.yaml#step1``. Building a subset's graph imports its tasks
+and applies the config files in config/<profile>, so renamed or removed tasks
+and config fields in a new stack release show up here. The whole pipeline is
+not built: it also contains the standard ``isr`` task, to which the
+VircamIsrTask overrides in config/<profile>/isr.py do not apply.
 """
 import os
 import unittest
@@ -21,13 +24,18 @@ PIPELINES = [
 
 class PipelineTestCase(lsst.utils.tests.TestCase):
 
-    def test_pipelines_build(self):
+    def test_subsets_build(self):
         for name, profile in PIPELINES:
-            with self.subTest(pipeline=name, profile=profile):
-                path = os.path.join(getPackageDir("obs_vista"), "pipelines", name)
-                with mock.patch.dict(os.environ, {"OBS_VISTA_PROFILE": profile}):
-                    graph = Pipeline.from_uri(path).to_graph()
-                self.assertIn("vircamIsr", graph.tasks)
+            path = os.path.join(getPackageDir("obs_vista"), "pipelines", name)
+            subsets = Pipeline.from_uri(path)._pipelineIR.labeled_subsets
+            self.assertIn("step1", subsets)
+            for subset in subsets:
+                with self.subTest(pipeline=name, profile=profile, subset=subset):
+                    with mock.patch.dict(os.environ, {"OBS_VISTA_PROFILE": profile}):
+                        graph = Pipeline.from_uri(f"{path}#{subset}").to_graph()
+                    self.assertGreater(len(graph.tasks), 0)
+                    if subset == "step1":
+                        self.assertIn("vircamIsr", graph.tasks)
 
 
 def setup_module(module):
