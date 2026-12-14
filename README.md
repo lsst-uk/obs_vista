@@ -1,12 +1,13 @@
 # obs_vista
 
 [![tests](https://github.com/lsst-uk/obs_vista/actions/workflows/tests.yml/badge.svg)](https://github.com/lsst-uk/obs_vista/actions/workflows/tests.yml)
+[![docs](https://readthedocs.org/projects/obs-vista/badge/?version=latest)](https://obs-vista.readthedocs.io/en/latest/)
 
 `obs_vista` lets the [LSST Science Pipelines](https://pipelines.lsst.io) process imaging from VIRCAM, the near-infrared camera on ESO's VISTA telescope. It defines the camera, reads the CASU-processed VISTA images and provides the configuration and pipelines to go from exposures to calibrated images, coadds and catalogues.
 
 Its main use is joint processing of the VISTA Z, Y, J, H and K bands with optical data from Rubin (DP1, DP2) and Hyper Suprime-Cam, on the same sky map, so objects are detected and measured consistently across all bands.
 
-**Documentation:** see [`docs/`](docs), built on Read the Docs. It covers installation, the Science Pipelines concepts you need, VISTA specifics and a step-by-step guide to running a pipeline.
+**Documentation:** https://obs-vista.readthedocs.io (source in [`docs/`](docs)). It covers installation, the Science Pipelines concepts you need, VISTA specifics and a step-by-step guide to running a pipeline.
 
 ## Quick start
 

@@ -64,9 +64,15 @@ pipelines that use it.
 Documentation
 -------------
 
-These pages are in ``docs/`` and are built by Read the Docs
-(``.readthedocs.yaml``). They are plain reStructuredText and build without the
-Pipelines:
+These pages are in ``docs/`` and are published at
+https://obs-vista.readthedocs.io (Read the Docs project ``obs-vista``,
+configured by ``.readthedocs.yaml``). The ``docs`` workflow
+(``.github/workflows/docs.yml``) builds them on every pull request that
+changes them, and after each push to ``master`` asks Read the Docs to rebuild
+the ``latest`` version. That needs a Read the Docs API token in the
+``READTHEDOCS_TOKEN`` repository secret.
+
+The pages are plain reStructuredText and build without the Pipelines:
 
 .. code-block:: bash
 
