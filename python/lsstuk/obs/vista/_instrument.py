@@ -8,6 +8,7 @@ __all__ = ("VIRCAM",)
 
 
 import os
+from functools import lru_cache
 
 from lsst.obs.base import Instrument, yamlCamera
 from lsst.utils.introspection import get_full_type_name
@@ -17,8 +18,15 @@ from lsst.utils import getPackageDir
 from .translators import VircamTranslator
 from .vircamFilters import VIRCAM_FILTER_DEFINITIONS
 
+@lru_cache(maxsize=1)
+def _load_camera(path):
+    """Build the camera from its YAML definition, once per process."""
+    return yamlCamera.makeCamera(path)
+
+
 class VIRCAM(Instrument):
     filterDefinitions = VIRCAM_FILTER_DEFINITIONS
+    translatorClass = VircamTranslator
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -62,13 +70,14 @@ class VIRCAM(Instrument):
     def getName(cls):
         return "VIRCAM"
 
-    def getCamera(self):
+    @classmethod
+    def getCamera(cls):
+        """The VIRCAM camera, from ``camera/vircam.yaml``.
 
-        path = os.path.join(
-            getPackageDir("obs_vista"),
-            "camera",
-            'vircam.yaml')
-        return yamlCamera.makeCamera(path)
+        A class method, so the camera can be had without choosing a config
+        profile, and cached, so the YAML is read once per process.
+        """
+        return _load_camera(os.path.join(getPackageDir("obs_vista"), "camera", "vircam.yaml"))
 
 
     def register(self, registry, update=False):

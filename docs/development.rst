@@ -18,8 +18,10 @@ Repository layout
 ``python/lsstuk/obs/vista/``
    The code: the ``VIRCAM`` instrument (``_instrument.py``), the raw formatter
    (``rawFormatter.py``), the header translator (``translators/vircam.py``),
-   the filters (``vircamFilters.py``), ``VircamIsrTask`` and
-   ``ScaleVarianceCalexpTask``.
+   the filters (``vircamFilters.py``), ``VircamIsrTask``,
+   ``ScaleVarianceCalexpTask`` and the confidence-map ingest
+   (``confidence.py``, with the ``butler ingest-confidence`` command in
+   ``cli/``).
 
 ``tests/``
    Tests run with ``pytest`` inside the Science Pipelines.
@@ -45,6 +47,13 @@ headers, stored as YAML in ``tests/data`` (one VIDEO Ks pawprint, detectors 1
 and 10): identifiers, filter, times, pointing, altitude, azimuth, airmass and
 location. It needs only ``astro_metadata_translator``.
 
+``test_ingest.py`` ingests a real CASU pawprint and its confidence map,
+shrunk to 64×64 pixels per detector (``tests/data``, made with
+``tests/data/make_fixtures.py``). It uses ``obs_base``'s ``IngestTestBase``
+for the raws: every transfer mode, reading a raw back, the curated camera and
+visit definition. It also tests ``ingest_confidence`` and its ``butler``
+command.
+
 ``test_isr.py`` checks the variance plane that ``VircamIsrTask`` builds from a
 confidence map, including pixels with zero confidence.
 
@@ -58,6 +67,11 @@ profile).
 
 Continuous integration
 ----------------------
+
+``.github/workflows/lint.yml`` runs ``ruff`` (pyflakes checks, configured in
+``pyproject.toml``) and ``yamllint`` (``.yamllint.yaml``) on every pull
+request. Run them locally with ``ruff check python tests config`` and
+``yamllint --strict .``.
 
 ``.github/workflows/tests.yml`` runs the tests on GitHub Actions for every
 pull request to ``master`` and every push to ``master``, inside Rubin's

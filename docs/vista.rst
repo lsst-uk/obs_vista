@@ -96,8 +96,8 @@ Confidence maps
 
 CASU supplies a confidence map for each stacked image, giving the relative
 weight of each pixel. ``obs_vista`` stores these as a separate dataset type,
-``confidence`` (``ExposureF``, dimensions ``instrument``, ``band``,
-``physical_filter``, ``exposure``, ``detector``). When
+``confidence`` (``ExposureF``, dimensions ``instrument``, ``exposure`` and
+``detector``). When
 ``doVircamConfidence`` is true, which all the profiles set in ``isr.py``,
 ``vircamIsr`` requires the confidence map as an input and uses it in the
 variance plane. See :ref:`ingest-confidence` for how to ingest them.

@@ -1,7 +1,6 @@
 import math
 import os.path
 
-from lsst.meas.algorithms import ColorLimit
 
 config_dir = os.path.dirname(__file__)
 

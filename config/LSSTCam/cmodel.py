@@ -1,7 +1,7 @@
 # Enable CModel mags (unsetup meas_modelfit to disable)
 # 'config' is a SourceMeasurementConfig.
 try:
-    import lsst.meas.modelfit
+    import lsst.meas.modelfit  # noqa: F401 (registers the plugins)
     config.measurement.plugins.names |= ["modelfit_DoubleShapeletPsfApprox", "modelfit_CModel"]
     config.measurement.slots.modelFlux = "modelfit_CModel"
     config.catalogCalculation.plugins["base_ClassificationExtendedness"].fluxRatio = 0.985

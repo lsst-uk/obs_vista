@@ -6,7 +6,6 @@ its use.
 
 import os.path
 
-from lsst.meas.algorithms import ColorLimit
 
 ObsConfigDir = os.path.dirname(__file__)
 

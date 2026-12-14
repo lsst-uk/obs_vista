@@ -1,0 +1,14 @@
+# Tool configuration only: obs_vista is set up with EUPS (ups/obs_vista.table),
+# not installed with pip.
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = ["__init__.py", "camera/*.ipynb"]
+# Task config files are run with a "config" object already defined
+builtins = ["config"]
+
+[tool.ruff.lint]
+# pyflakes (unused imports and variables, undefined names, ...) and the
+# pycodestyle errors that stop Python from running
+select = ["F", "E9"]

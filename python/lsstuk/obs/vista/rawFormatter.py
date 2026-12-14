@@ -8,13 +8,11 @@ import lsst.afw.image
 import lsst.log
 from lsst.obs.base import FitsRawFormatterBase
 from lsst.obs.base.utils import InitialSkyWcsError
-from lsst.afw.image import ImageU, bboxFromMetadata
-from lsst.afw.geom import makeSkyWcs, makeFlippedWcs
+from lsst.afw.geom import makeSkyWcs
 from lsst.afw.math import flipImage
-from lsst.geom import Point2D
 
 import astro_metadata_translator
-from astro_metadata_translator import fix_header, merge_headers
+from astro_metadata_translator import merge_headers
 
 import logging
 log = logging.getLogger("fitsRawFormatter")
@@ -67,7 +65,7 @@ class VircamRawFormatter(FitsRawFormatterBase):
     FLIP_TB = False
 
     def getDetector(self, id):
-        return VIRCAM().getCamera()[id]
+        return VIRCAM.getCamera()[id]
 
     def makeWcs(self, visitInfo, detector):
         """Create the initial SkyWcs of a raw exposure.
@@ -207,10 +205,7 @@ class VircamRawFormatter(FitsRawFormatterBase):
     def _createSkyWcsFromMetadata(self):
         # We need to know which direction the chip is "flipped" in order to
         # make a sensible WCS from the header metadata.
-        wcs = makeSkyWcs(self.metadata, strip=True)
-        dimensions = bboxFromMetadata(self.metadata).getDimensions()
-        center = Point2D(dimensions/2.0)
-        return wcs #makeFlippedWcs(wcs, self.FLIP_LR, self.FLIP_TB, center)
+        return makeSkyWcs(self.metadata, strip=True)
 
     def readImage(self):
         index, metadata = self._determineHDU(self.data_id['detector'])
