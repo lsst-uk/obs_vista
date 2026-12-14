@@ -1,93 +1,72 @@
 # obs_vista
-VISTA (VIRCAM) specific configuration and tasks for the LSST Science Pipelines. The VISTA infrared camera (VIRCAM) instrument on the ESO Visible and Infrared Survey Telescope
-for Astronomy (VISTA) has produced a number of wide and deep surveys in the southern sky which are well matched with Vera C. Rubin Observatory Legacy Survey of Space and Time (LSST) fields. This package describes the camera and data products, allowing the LSST Science Pipelines to import and manipulate the data. It will allow both processing of VISTA imaging with the pipelines independently as well as the production of joint VISTA/Rubin imaging and catalogue products.
 
-## Overview
+[![tests](https://github.com/lsst-uk/obs_vista/actions/workflows/tests.yml/badge.svg)](https://github.com/lsst-uk/obs_vista/actions/workflows/tests.yml)
 
-This code is a modification of the [obs\_necam "Any cam"](https://github.com/jrmullaney/obs_necam) template. It also draws heavily on [obs\_subaru](https://github.com/lsst/obs_subaru), [obs\_decam](https://github.com/lsst/obs_decam), and other obs packages under development.
+`obs_vista` lets the [LSST Science Pipelines](https://pipelines.lsst.io) process imaging from VIRCAM, the near-infrared camera on ESO's VISTA telescope. It defines the camera, reads the CASU-processed VISTA images and provides the configuration and pipelines to go from exposures to calibrated images, coadds and catalogues.
 
-Note that we use the telescope name VISTA to describe the telescope and VIRCAM to describe the camera. 
+Its main use is joint processing of the VISTA Z, Y, J, H and K bands with optical data from Rubin (DP1, DP2) and Hyper Suprime-Cam, on the same sky map, so objects are detected and measured consistently across all bands.
 
-Folders:
+**Documentation:** see [`docs/`](docs), built on Read the Docs. It covers installation, the Science Pipelines concepts you need, VISTA specifics and a step-by-step guide to running a pipeline.
 
-- [camera](camera) Files containing information that describe the properties of VIRCAM (dimensions, gain etc).
-- [config](config) Configuration files that tell the various pipeline tasks that access your data how to behave. The final data products will also contain automatically generated config files in case the standards here have changed or were overridden during processing.
-- [pipelines](pipelines) Pipeline definitions for processing VISTA data with `pipetask`.
-- [python/lsstuk](python/lsstuk) This is where all the VISTA specific code and instrument classes go.
-- [ups](ups) A file telling the [eups](https://developer.lsst.io/stack/eups-tutorial.html) system what other packages need to be set up to use this obs_package.
+## Quick start
 
-## Installation
+Install the Science Pipelines with [lsstinstall](https://pipelines.lsst.io/install/lsstinstall.html), then set up `obs_vista` from a checkout:
 
-After [installing the LSST stack](https://pipelines.lsst.io/install/newinstall.html) the obs_vista package must go in the stack folder which contains all the obs packages:
+```bash
+source /path/to/lsst_stack/loadLSST.sh
+setup lsst_distrib
 
-
-```Shell
-cd $RUBIN_EUPS_PATH  # Stack directory set during installation
-cd DarwinX86 # Typical mac system directory
-mkdir obs_vista
-cd obs_vista
 git clone https://github.com/lsst-uk/obs_vista.git
-mv obs_vista 22.0.0-1   #Stack version 22.0.0 used for development and obs version 1
+setup -j -r obs_vista
+
+export OBS_VISTA_PROFILE=LSSTCam   # configuration profile: HSC, ComCam or LSSTCam
 ```
 
-This will now be a git submodule so any git commands run inside this directory will interact with the obs_vista git repo and not the lsstsw repo. You now need to declare the package to EUPS.
+Create a repository, ingest VISTA exposures and run the first step:
 
-```Shell
-eups declare -t current obs_vista 22.0.0-1   # run once
-setup obs_vista                              # run in every shell
+```bash
+butler create repo
+butler register-instrument repo lsstuk.obs.vista.VIRCAM
+butler write-curated-calibrations repo VIRCAM
+butler register-skymap repo -C $OBS_VISTA_DIR/config/$OBS_VISTA_PROFILE/makeSkyMap.py
+butler ingest-raws repo /data/vista/*_st.fit -t direct --output-run VIRCAM/raw/all
+butler define-visits repo VIRCAM
+
+pipetask run -b repo -i VIRCAM/raw/all,VIRCAM/calib,refcats,skymaps -o u/$USER/step1 \
+    -p $OBS_VISTA_DIR/pipelines/DRP-DP2.yaml#step1 -j 8 --register-dataset-types \
+    -d "instrument='VIRCAM' AND band='J'"
 ```
 
-Running 
+This also needs a reference catalogue and, by default, the CASU confidence maps. The [running guide](docs/running.rst) covers these and the later steps.
 
-```Shell
-eups list
-```
+## Pipelines
 
-Should show the 22.0.0-1 version of obs_vista as current and setup. Check the setup has worked by running
+| Pipeline | Profile | Sky map | Stack release | Use |
+|---|---|---|---|---|
+| `pipelines/DRP.yaml` | `HSC` | `hscPdr2` | v29 | VISTA with HSC |
+| `pipelines/DRP-DP1.yaml` | `ComCam` | `lsst_cells_v1` | v29 | VISTA with Rubin DP1 |
+| `pipelines/DRP-DP2.yaml` | `LSSTCam` | `lsst_cells_v2` | recent weekly | VISTA with Rubin DP2 |
 
-```Shell
-butler create data                                        # Initiates Butler in data folder
-butler register-instrument data lsstuk.obs.vista.VIRCAM   # Will only register VIRCAM instrument if obs_vista has been setup correctly
-```
+Run them in steps (`#step1`, `#step2`, `#step3a`–`#step3c`). See [docs/pipelines.rst](docs/pipelines.rst).
 
-### Updating the science pipelines
+## Repository layout
 
-The pipelines are currently under active development. Given the latest release has been installed you can update to the latest weekly using:
-
-```Shell
-eups distrib install -t w_latest lsst_distrib
-setup lsst_distrib -t w_latest
-```
+- [`camera/`](camera): the VIRCAM camera definition (`vircam.yaml`), the notebook that builds it, and the CASU gain, read noise and saturation tables.
+- [`config/`](config): task configuration for each profile (`HSC`, `ComCam`, `LSSTCam`), one file per task label.
+- [`pipelines/`](pipelines): pipeline definitions for `pipetask`.
+- [`python/lsstuk/obs/vista/`](python/lsstuk/obs/vista): the instrument, raw formatter, header translator, filters and VISTA-specific tasks.
+- [`tests/`](tests): tests, run inside the Science Pipelines.
+- [`docs/`](docs): the documentation.
+- [`ups/`](ups): the EUPS table listing dependencies.
 
 ## Tests
 
-The tests in [tests](tests) need the LSST Science Pipelines. With the stack and obs_vista set up, run `pytest tests`. They also run on GitHub Actions for each pull request, inside Rubin's `ghcr.io/lsst/scipipe` Docker image. Each pipeline is tested against the stack release it was written for (see [.github/workflows/tests.yml](.github/workflows/tests.yml)).
+With the Pipelines and `obs_vista` set up, run `pytest tests`. GitHub Actions runs them for each pull request inside Rubin's `ghcr.io/lsst/scipipe` Docker images. Each pipeline is tested against the stack release it targets.
 
-## The Camera
+## Background
 
-The package is designed to work with all VISTA data products. 
-We are using the stacked images made by the VISTA pipeline so the camera definition is which is identical to the true camera geometry, is later modified to correct for different image dimensions in the stacked exposures.
-The calibration of the VIRCAM instrument on the ESO VISTA telescope is described in [González-Fernández et al. 2018](https://ui.adsabs.harvard.edu/abs/2018MNRAS.474.5459G/abstract)
-
-There is also further information on the VISTA technical specifications on the CASU website http://casu.ast.cam.ac.uk/surveys-projects/vista/technical
-
-The notebook [camera/1_Build_detectors.ipynb](camera/1_Build_detectors.ipynb) is used to create the camera definition, which is stored in a single yaml file: [camera/vircam.yaml](camera/vircam.yaml).
-
-
----
+The package began as a modification of the [obs_necam](https://github.com/jrmullaney/obs_necam) template and draws on [obs_subaru](https://github.com/lsst/obs_subaru), [obs_decam](https://github.com/lsst/obs_decam) and [obs_lsst](https://github.com/lsst/obs_lsst). VIRCAM's calibration is described in [González-Fernández et al. 2018](https://ui.adsabs.harvard.edu/abs/2018MNRAS.474.5459G/abstract); see also the [CASU VISTA technical pages](http://casu.ast.cam.ac.uk/surveys-projects/vista/technical).
 
 ## License
 
-Copyright 2019 University of Southampton
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+Copyright 2019 University of Southampton. Licensed under the Apache License, Version 2.0; see [LICENSE](LICENSE).
