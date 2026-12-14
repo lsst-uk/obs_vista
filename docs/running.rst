@@ -80,23 +80,21 @@ Check what was ingested:
 4. Ingest the confidence maps
 -----------------------------
 
-The confidence maps (CASU ``*_st_conf.fit`` files) are ingested with
-``ingest-files``. Their table needs the file name and the data ID of the
-matching raw:
+The confidence maps (CASU ``*_st_conf.fit`` files) are ingested with the
+``butler ingest-confidence`` command that obs_vista adds. Ingest the raws
+first: each map is matched to its raw by the exposure number and detector in
+its own headers.
 
 .. code-block:: bash
 
-   butler register-dataset-type $REPO confidence ExposureF \
-       instrument band physical_filter exposure detector
-   butler ingest-files -t direct --formatter lsstuk.obs.vista.VircamRawFormatter \
-       --data-id instrument=VIRCAM \
-       $REPO confidence VIRCAM/confidence confidence.ecsv
+   butler ingest-confidence $REPO /data/vista -t direct --output-run VIRCAM/confidence
 
-where ``confidence.ecsv`` lists ``filename``, ``exposure`` and ``detector``,
-one row per detector of each file. The exposure ids are those recorded by
-``ingest-raws``; list them with ``butler query-dimension-records $REPO
-exposure``. ``VircamRawFormatter`` reads the extension of the requested
-detector from the multi-extension confidence file.
+The locations can be files, directories (searched recursively for
+``*_conf*.fit*``) or glob patterns. Each detector becomes one ``confidence``
+dataset (dimensions ``instrument``, ``exposure``, ``detector``), read with
+``VircamRawFormatter``. Maps whose exposure is not in the repository are
+skipped with a warning. From Python, use
+``lsstuk.obs.vista.ingest_confidence``.
 
 If you have no confidence maps, turn them off with ``-c
 vircamIsr:doVircamConfidence=False`` in the ``pipetask`` commands below.

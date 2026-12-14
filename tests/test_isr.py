@@ -1,7 +1,5 @@
 """Tests of the VIRCAM confidence-map variance in VircamIsrTask."""
-import os
 import unittest
-from unittest import mock
 
 import numpy as np
 
@@ -14,8 +12,7 @@ from lsstuk.obs.vista import VIRCAM, VircamIsrConfig, VircamIsrTask
 class ConfidenceVarianceTestCase(lsst.utils.tests.TestCase):
 
     def setUp(self):
-        with mock.patch.dict(os.environ, {"OBS_VISTA_PROFILE": "HSC"}):
-            self.detector = VIRCAM().getCamera()[1]
+        self.detector = VIRCAM.getCamera()[1]
         shape = (20, 30)
         self.exposure = afwImage.ExposureF(shape[1], shape[0])
         self.exposure.image.array[:] = 500.0

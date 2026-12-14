@@ -40,7 +40,10 @@ class InstrumentTestCase(lsst.utils.tests.TestCase):
             make_instrument("nonsense")
 
     def test_camera(self):
-        camera = make_instrument().getCamera()
+        # The camera does not depend on the profile, and is only built once
+        self.assertIs(VIRCAM.getCamera(), make_instrument("ComCam").getCamera())
+        self.assertEqual(VIRCAM.translatorClass.__name__, "VircamTranslator")
+        camera = VIRCAM.getCamera()
         self.assertEqual(len(camera), 16)
         self.assertEqual(sorted(detector.getId() for detector in camera), list(range(1, 17)))
         self.assertEqual(sorted(detector.getName() for detector in camera),

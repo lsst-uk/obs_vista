@@ -1,0 +1,5 @@
+# butler subcommands provided by obs_vista, found through DAF_BUTLER_PLUGINS
+cmd:
+  import: lsstuk.obs.vista.cli.cmd
+  commands:
+    - ingest-confidence

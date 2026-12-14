@@ -38,7 +38,7 @@ pipetask run -b repo -i VIRCAM/raw/all,VIRCAM/calib,refcats,skymaps -o u/$USER/s
     -d "instrument='VIRCAM' AND band='J'"
 ```
 
-This also needs a reference catalogue and, by default, the CASU confidence maps. The [running guide](docs/running.rst) covers these and the later steps.
+This also needs a reference catalogue and, by default, the CASU confidence maps (`butler ingest-confidence repo /data/vista`). The [running guide](docs/running.rst) covers these and the later steps.
 
 ## Pipelines
 

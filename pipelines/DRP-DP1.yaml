@@ -72,12 +72,12 @@ subsets:
       - vircamMeasure
       - mergeMeasurements
       - forcedPhotCoadd
-      #- transformObjectTable
-      #- writeObjectTable
-      #- consolidateObjectTable
-      #- healSparsePropertyMaps
-      #- selectGoodSeeingVisits
-      #- templateGen
+      # - transformObjectTable
+      # - writeObjectTable
+      # - consolidateObjectTable
+      # - healSparsePropertyMaps
+      # - selectGoodSeeingVisits
+      # - templateGen
     description: |
       Tasks that can be run together, but only after the 'step1' and 'step2'
       subsets.
@@ -133,10 +133,10 @@ subsets:
       - vircamMeasure
       - mergeMeasurements
       - forcedPhotCoadd
-      #- writeObjectTable
-      #- transformObjectTable
-      #- consolidateObjectTable
-      #- healSparsePropertyMaps
+      # - writeObjectTable
+      # - transformObjectTable
+      # - consolidateObjectTable
+      # - healSparsePropertyMaps
     description: |
       Tasks that can be run together, but only after the 'step1' and 'step2'
       subsets.

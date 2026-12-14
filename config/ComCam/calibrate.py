@@ -6,9 +6,8 @@ its use.
 
 import os
 
-from lsst.meas.algorithms import ColorLimit
 
-obsConfigDir = os.path.join(os.path.dirname(__file__))
+ObsConfigDir = os.path.dirname(__file__)
 
 # Reference catalogs
 ref_cat = "the_monster_20250219_vista"
