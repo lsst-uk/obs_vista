@@ -18,7 +18,7 @@ on:
         required: false
 
 env:
-  STACK_TAG: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || 'al9-v30_0_3' }}
+  STACK_TAG: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || 'al9-v29_2_0' }}
 
 jobs:
   test:
