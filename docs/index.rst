@@ -1,36 +1,35 @@
-The obs_vista package
-=====================================
+obs_vista
+=========
 
-The obs_vista pacage allows the LSST stack to interact with VISTA imaging.
+``obs_vista`` lets the `LSST Science Pipelines <https://pipelines.lsst.io>`_
+process imaging from VIRCAM, the near-infrared camera on ESO's VISTA telescope.
+It describes the camera, reads the raw files and supplies the configuration
+and pipelines needed to go from VISTA exposures to calibrated images, coadds
+and multi-band catalogues.
 
-To install you must first install the LSST Science Pipelines.
-Following that you must make a directory inside the stack directory and declare and setup the package.
- 
-Following installation you should test the package using the small example in the database.
-In order to run this you will need the minimal data set provided in an upcoming repository.
- 
-Installation notes
-==================
-
-Version 21:
-
-In version 21 we needed to modify the following file:
-
-/meas_modelfit/21.0.0+226a441f5f/python/lsst/meas/modelfit/cmodel/cmodelContinued.py
-
-We commented out the WCS code in CModelForcedPlugin.measure. 
-This should be removed in future versions.
-
+Its main use is joint processing with optical data from the Vera C. Rubin
+Observatory (DP1 and DP2) and Hyper Suprime-Cam. The VISTA Z, Y, J, H and K
+bands are processed on the same sky map as the optical coadds, so objects can
+be detected and measured consistently from the optical to 2.5 µm.
 
 .. toctree::
    :maxdepth: 2
- 
+   :caption: Contents
 
+   installation
+   concepts
+   vista
+   running
+   pipelines
+   development
 
+Where to go next
+----------------
 
-Indices and tables
-==================
+* New to the Science Pipelines? Read :doc:`concepts` first. It explains the
+  Butler, collections, dimensions and pipelines in terms of VISTA data.
+* Ready to process data? :doc:`installation`, then :doc:`running`.
+* Choosing a pipeline? See :doc:`pipelines` for DRP, DP1 and DP2 and the stack
+  releases they need.
 
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+The code is on GitHub at https://github.com/lsst-uk/obs_vista.
