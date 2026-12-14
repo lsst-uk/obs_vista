@@ -26,9 +26,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - release: al9-v29_2_0
+          - release: al9-v29_2_2
             pipelines: "DRP.yaml:HSC,DRP-DP1.yaml:ComCam"
-          - release: al9-v30_0_3
+          - release: al9-v30_0_12
             pipelines: "DRP-DP2.yaml:LSSTCam"
     name: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || matrix.release }} (${{ matrix.pipelines }})
     env:
