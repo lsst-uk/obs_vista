@@ -44,11 +44,11 @@ class VircamIngestTestCase(IngestTestBase, lsst.utils.tests.TestCase):
 
     def checkRepo(self, files=None):
         # Read a full raw: the image, detector and filter
-        with Butler.from_config(self.root, run=self.outputRun) as butler:
-            raw = butler.get("raw", instrument="VIRCAM", exposure=EXPOSURE, detector=10)
-            self.assertEqual(raw.getDetector().getName(), "ccd10")
-            self.assertEqual(raw.getFilter(), self.filterLabel)
-            self.assertEqual(raw.image.array.shape, (64, 64))
+        butler = Butler.from_config(self.root, run=self.outputRun)
+        raw = butler.get("raw", instrument="VIRCAM", exposure=EXPOSURE, detector=10)
+        self.assertEqual(raw.getDetector().getName(), "ccd10")
+        self.assertEqual(raw.getFilter(), self.filterLabel)
+        self.assertEqual(raw.image.array.shape, (64, 64))
 
 
 class ConfidenceIngestTestCase(lsst.utils.tests.TestCase):
@@ -57,18 +57,17 @@ class ConfidenceIngestTestCase(lsst.utils.tests.TestCase):
         self.root = tempfile.mkdtemp(dir=TESTDIR)
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         Butler.makeRepo(self.root)
-        with Butler.from_config(self.root, writeable=True) as butler:
-            VIRCAM().register(butler.registry)
-        butler = Butler.from_config(self.root, run="VIRCAM/raw/all")
+        butler = Butler.from_config(self.root, writeable=True, run="VIRCAM/raw/all")
+        VIRCAM().register(butler.registry)
         RawIngestTask(config=RawIngestConfig(), butler=butler).run([RAW], run="VIRCAM/raw/all")
 
     def test_ingest_confidence(self):
         refs = ingest_confidence(self.root, [CONFIDENCE], transfer="direct")
         self.assertEqual(len(refs), 16)
-        with Butler.from_config(self.root, collections="VIRCAM/confidence") as butler:
-            conf = butler.get("confidence", instrument="VIRCAM", exposure=EXPOSURE, detector=3)
-            self.assertEqual(conf.image.array.shape, (64, 64))
-            self.assertTrue((conf.image.array == 100).all())
+        butler = Butler.from_config(self.root, collections="VIRCAM/confidence")
+        conf = butler.get("confidence", instrument="VIRCAM", exposure=EXPOSURE, detector=3)
+        self.assertEqual(conf.image.array.shape, (64, 64))
+        self.assertTrue((conf.image.array == 100).all())
         # A second ingest of the same files fails rather than duplicating
         with self.assertRaises(Exception):
             ingest_confidence(self.root, [CONFIDENCE], transfer="direct")
