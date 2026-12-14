@@ -23,7 +23,7 @@ directory:
 
 Choose the release that matches the pipeline you want to run (see
 :doc:`pipelines`): ``DRP.yaml`` and ``DRP-DP1.yaml`` need v29, and
-``DRP-DP2.yaml`` needs a recent weekly (``w_latest``). Several releases can be
+``DRP-DP2.yaml`` needs v30.0.12 or later. Several releases can be
 installed side by side in different directories.
 
 In every new shell:

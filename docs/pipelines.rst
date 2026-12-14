@@ -14,7 +14,7 @@ Pipeline            Profile        Sky map            Stack release    Purpose
 ==================  =============  =================  ===============  ==============
 ``DRP.yaml``        ``HSC``        ``hscPdr2``        v29              VISTA with HSC
 ``DRP-DP1.yaml``    ``ComCam``     ``lsst_cells_v1``  v29              VISTA with DP1
-``DRP-DP2.yaml``    ``LSSTCam``    ``lsst_cells_v2``  recent weekly    VISTA with DP2
+``DRP-DP2.yaml``    ``LSSTCam``    ``lsst_cells_v2``  v30.0.12+        VISTA with DP2
 ==================  =============  =================  ===============  ==============
 
 The stack release matters because ``drp_pipe`` changes between releases:
@@ -22,8 +22,8 @@ The stack release matters because ``drp_pipe`` changes between releases:
 * v30 renamed ``finalizeCharacterization`` to
   ``finalizeCharacterizationDetector``. ``DRP.yaml`` and ``DRP-DP1.yaml`` use
   the old name and so need v29; ``DRP-DP2.yaml`` uses the new one.
-* ``DRP-DP2.yaml`` uses ``lsst.pipe.tasks.rewrite_images``, which is newer
-  than v30.0.3, so it needs a recent weekly.
+* ``DRP-DP2.yaml`` uses ``lsst.pipe.tasks.rewrite_images``, which is not in
+  v30.0.3; it is tested on v30.0.12.
 
 The tests check each pipeline against the release it targets (see
 :doc:`development`).

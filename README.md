@@ -46,7 +46,7 @@ This also needs a reference catalogue and, by default, the CASU confidence maps.
 |---|---|---|---|---|
 | `pipelines/DRP.yaml` | `HSC` | `hscPdr2` | v29 | VISTA with HSC |
 | `pipelines/DRP-DP1.yaml` | `ComCam` | `lsst_cells_v1` | v29 | VISTA with Rubin DP1 |
-| `pipelines/DRP-DP2.yaml` | `LSSTCam` | `lsst_cells_v2` | recent weekly | VISTA with Rubin DP2 |
+| `pipelines/DRP-DP2.yaml` | `LSSTCam` | `lsst_cells_v2` | v30.0.12 or later | VISTA with Rubin DP2 |
 
 Run them in steps (`#step1`, `#step2`, `#step3a`–`#step3c`). See [docs/pipelines.rst](docs/pipelines.rst).
 
