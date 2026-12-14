@@ -6,8 +6,7 @@ name: tests
 # on the latest weekly build to warn about upcoming breakage.
 
 on:
-  pull_request:
-    branches: [master]
+  pull_request:  # all pull requests, including ones stacked on other branches
   push:
     branches: [master]
   schedule:
