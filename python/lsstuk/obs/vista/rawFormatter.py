@@ -1,5 +1,5 @@
 
-"""Gen3 Butler Formatters for Vista raw data.
+"""Butler Formatters for Vista raw data.
 """
 
 
@@ -51,7 +51,7 @@ detector_to_hdu = {
 
 
 class VircamRawFormatter(FitsRawFormatterBase):
-    """Gen 3 Butler Formatters for VIRCAM raw data.
+    """Butler Formatters for VIRCAM raw data.
 
     This is built on examples from obs_decam, obs_subaru, and obs_necam
 
@@ -254,16 +254,6 @@ class VircamRawFormatter(FitsRawFormatterBase):
         dimensions = bboxFromMetadata(self.metadata).getDimensions()
         center = Point2D(dimensions/2.0)
         return wcs #makeFlippedWcs(wcs, self.FLIP_LR, self.FLIP_TB, center)
-
-#     def readImage(self):
-#         if self.fileDescriptor.parameters:
-#             # It looks like the Gen2 std_raw code wouldn't have handled
-#             # flipping vs. subimages correctly, so we won't bother to either.
-#             # But we'll make sure no one tries to get a subimage, rather than
-#             # doing something confusing.
-#             raise NotImplementedError("Formatter does not support subimages.")
-#         image = lsst.afw.image.ImageF(self.fileDescriptor.location.path, index)
-#         return flipImage(image, self.FLIP_LR, self.FLIP_TB)
 
     def readImage(self):
         index, metadata = self._determineHDU(self.data_id['detector'])

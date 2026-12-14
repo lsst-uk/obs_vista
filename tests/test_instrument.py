@@ -11,7 +11,7 @@ from lsst.utils import getPackageDir
 
 from lsstuk.obs.vista import VIRCAM
 
-PROFILES = ["HSC", "ComCam"]
+PROFILES = ["HSC", "ComCam", "LSSTCam"]
 
 
 def make_instrument(profile="HSC"):

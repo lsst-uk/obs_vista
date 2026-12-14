@@ -1,4 +1,4 @@
-"""Butler gen3 instrument description for VISTA.
+"""Butler instrument description for VISTA.
 
 We use VIRCAM as instrument name.
 """
@@ -9,7 +9,6 @@ __all__ = ("VIRCAM",)
 
 import os
 
-from lsst.afw.cameraGeom import makeCameraFromPath, CameraConfig
 from lsst.obs.base import Instrument, yamlCamera
 from lsst.utils.introspection import get_full_type_name
 from lsst.utils import getPackageDir
@@ -75,8 +74,6 @@ class VIRCAM(Instrument):
     def register(self, registry, update=False):
         # Docstring inherited from Instrument.register
         camera = self.getCamera()
-        # The maximum values below make Gen3's ObservationDataIdPacker produce
-        # outputs that match Gen2's ccdExposureId.
         obsMax = 2**31
         with registry.transaction():
             registry.syncDimensionData(

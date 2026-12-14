@@ -65,7 +65,6 @@ class VircamIsrTask(IsrTask):
             fringes=pipeBase.Struct(fringes=None), opticsTransmission=None, filterTransmission=None,
             sensorTransmission=None, atmosphereTransmission=None,
             detectorNum=None, strayLightData=None, illumMaskedImage=None,
-            #isGen3=False,
             confidence=None #additional argument passed to overwritten method
             ):
         """Execute the parent run method and apply confidence and gain if requested"""
