@@ -5,7 +5,6 @@ from lsst.pipe.tasks.colorterms import ColortermDict, Colorterm
 config.data = {
 
     "ps1*": ColortermDict(data={
-        # Names used by Exposure.getFilter() in Gen2.
 #         'g': Colorterm(primary="g", secondary="r", c0=0.005728, c1=0.061749, c2=-0.001125),
 #         'r': Colorterm(primary="r", secondary="i", c0=-0.000144, c1=0.001369, c2=-0.008380),
 #         # 'r2': Colorterm(primary="r", secondary="i", c0=-0.000032, c1=-0.002866, c2=-0.012638),
@@ -19,8 +18,7 @@ config.data = {
 #         'h': Colorterm(primary="h", secondary="h"),
 #         'ks': Colorterm(primary="ks", secondary="ks"),
 
-        # Names used by data IDs in both Gen2 and Gen3, and
-        # Exposure.getFilter() in Gen3 (data is the same).
+        # Names used by data IDs and Exposure.getFilter().
         'EXT-G': Colorterm(primary="g", secondary="r", c0=0.005728, c1=0.061749, c2=-0.001125),
         'EXT-R': Colorterm(primary="r", secondary="i", c0=-0.000144, c1=0.001369, c2=-0.008380),
         # 'HSC-R2': Colorterm(primary="r", secondary="i", c0=-0.000032, c1=-0.002866, c2=-0.012638),

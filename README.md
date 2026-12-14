@@ -6,14 +6,14 @@ for Astronomy (VISTA) has produced a number of wide and deep surveys in the sout
 
 This code is a modification of the [obs\_necam "Any cam"](https://github.com/jrmullaney/obs_necam) template. It also draws heavily on [obs\_subaru](https://github.com/lsst/obs_subaru), [obs\_decam](https://github.com/lsst/obs_decam), and other obs packages under development.
 
-The package is currently configured to work with both the second generation 'Butler' and the evolving third generation version. All generation 2 code will be deprecated in the coming year. Note that we use the telescope name VISTA to describe the telescope and VIRCAM to describe the camera. 
+Note that we use the telescope name VISTA to describe the telescope and VIRCAM to describe the camera. 
 
 Folders:
 
 - [camera](camera) Files containing information that describe the properties of VIRCAM (dimensions, gain etc).
 - [config](config) Configuration files that tell the various pipeline tasks that access your data how to behave. The final data products will also contain automatically generated config files in case the standards here have changed or were overridden during processing.
-- [policy](policy) Files describing the file structure and type of input and output data (e.g., image, table etc). This is for the previous generation 2 middleware and will be deprecated.
-- [python/lsst](python/lsst) This is where all the VISTA specific code and instrument classes go.
+- [pipelines](pipelines) Pipeline definitions for processing VISTA data with `pipetask`.
+- [python/lsstuk](python/lsstuk) This is where all the VISTA specific code and instrument classes go.
 - [ups](ups) A file telling the [eups](https://developer.lsst.io/stack/eups-tutorial.html) system what other packages need to be set up to use this obs_package.
 
 ## Installation
@@ -59,15 +59,9 @@ eups distrib install -t w_latest lsst_distrib
 setup lsst_distrib -t w_latest
 ```
 
-### Generation 3 Butler
+## Tests
 
-The Generation 3 Butler pipeline is under development. An example generation 3 run is available here:
-
-https://github.com/lsst-uk/lsst-ir-fusion/blob/master/dmu4/dmu4_Example/test_patch_gen3.sh
-
-To run this you will need access to the VIDEO test data. This will be made available shortly.
-
-
+The tests in [tests](tests) need the LSST Science Pipelines. With the stack and obs_vista set up, run `pytest tests`. They also run on GitHub Actions for each pull request, inside Rubin's `ghcr.io/lsst/scipipe` Docker image. Each pipeline is tested against the stack release it was written for (see [.github/workflows/tests.yml](.github/workflows/tests.yml)).
 
 ## The Camera
 
@@ -77,7 +71,7 @@ The calibration of the VIRCAM instrument on the ESO VISTA telescope is described
 
 There is also further information on the VISTA technical specifications on the CASU website http://casu.ast.cam.ac.uk/surveys-projects/vista/technical
 
-The notebook [camera/1_Build_detectors.ipynb](camera/1_Build_detectors.ipynb) is used to create the camera definition. In the generation 3 package this is stored in a single yaml file: [camera/vircam.yaml](camera/vircam.yaml).
+The notebook [camera/1_Build_detectors.ipynb](camera/1_Build_detectors.ipynb) is used to create the camera definition, which is stored in a single yaml file: [camera/vircam.yaml](camera/vircam.yaml).
 
 
 ---
