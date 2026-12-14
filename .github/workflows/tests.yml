@@ -1,8 +1,9 @@
 name: tests
 
 # Runs the tests inside Rubin's LSST Science Pipelines container.
-# Pull requests use a pinned release; a weekly scheduled run tries the latest
-# weekly build to warn about upcoming breakage.
+# Each matrix entry pairs a pinned stack release with the pipelines written for
+# it (pipeline file:config profile). A weekly scheduled run tries every entry
+# on the latest weekly build to warn about upcoming breakage.
 
 on:
   pull_request:
@@ -17,13 +18,20 @@ on:
         description: "ghcr.io/lsst/scipipe tag, e.g. al9-w_latest"
         required: false
 
-env:
-  STACK_TAG: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || 'al9-v29_2_0' }}
-
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - release: al9-v29_2_0
+            pipelines: "DRP.yaml:HSC,DRP-DP1.yaml:ComCam"
+    name: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || matrix.release }} (${{ matrix.pipelines }})
+    env:
+      STACK_TAG: ${{ inputs.stack_tag || (github.event_name == 'schedule' && 'al9-w_latest') || matrix.release }}
+      OBS_VISTA_TEST_PIPELINES: ${{ matrix.pipelines }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +45,7 @@ jobs:
 
       - name: Run tests
         run: |
-          docker run --rm -u root -v "$GITHUB_WORKSPACE:/obs_vista" -w /obs_vista \
+          docker run --rm -u root -e OBS_VISTA_TEST_PIPELINES -v "$GITHUB_WORKSPACE:/obs_vista" -w /obs_vista \
             ghcr.io/lsst/scipipe:${STACK_TAG} bash -c '
               source /opt/lsst/software/stack/loadLSST.bash
               setup lsst_distrib
