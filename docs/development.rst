@@ -40,6 +40,14 @@ With the Pipelines and ``obs_vista`` set up:
 (16 detectors, gains against ``camera/gain.csv``), the filters and
 registration in a temporary Butler repository.
 
+``test_translator.py`` checks the header translation against real CASU
+headers, stored as YAML in ``tests/data`` (one VIDEO Ks pawprint, detectors 1
+and 10): identifiers, filter, times, pointing, altitude, azimuth, airmass and
+location. It needs only ``astro_metadata_translator``.
+
+``test_isr.py`` checks the variance plane that ``VircamIsrTask`` builds from a
+confidence map, including pixels with zero confidence.
+
 ``test_pipelines.py`` builds every subset defined in the pipeline files, as
 ``pipetask`` would. That imports every task and applies every configuration
 override, so tasks or configuration fields that a new stack release renames

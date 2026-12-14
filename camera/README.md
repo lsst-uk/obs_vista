@@ -14,4 +14,6 @@ and gain values are taken from
 
 http://casu.ast.cam.ac.uk/surveys-projects/vista/technical/vista-gain
 
-The median gain is 4.2 [e-/ADU]. The LSST Science Pipelines use an alternative definition of gain to CASU so all CASU gains are inverted to give units in [ADU/e-].
+The gains in `vircam.yaml` are the CASU values in e-/ADU (median 4.2), the average over the bands in `gain.csv`. The read noise in `vircam.yaml` is the CASU read noise in `readout_noise.csv`, averaged over the Z, Y and J bands and divided by the gain, so it is in ADU.
+
+The LSST Science Pipelines expect amplifier read noise in electrons, so the standard ISR variance would underestimate the read noise. `VircamIsrTask` rebuilds the variance from the CASU confidence map and uses the read noise in ADU, consistent with `vircam.yaml`.
