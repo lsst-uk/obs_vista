@@ -25,9 +25,10 @@ Because CASU has already removed the instrumental signature, the ISR step
 (``vircamIsr``) mostly turns off bias, dark and flat correction. It builds the
 mask and variance planes and, if enabled, applies the confidence map (below).
 
-The WCS of each detector comes from the CASU header (see
-``VircamRawFormatter``), not from the camera geometry and boresight. The
-camera geometry is still needed for the first astrometric match.
+The initial WCS of each detector is built from the boresight (the CASU WCS
+reference point), the position angle and the camera geometry (see
+``VircamRawFormatter.makeWcs``). The CASU header WCS is read but not used.
+``calibrateImage`` then fits the WCS against the reference catalogue.
 
 Header translation
 ------------------
@@ -36,17 +37,25 @@ Header translation
 (``python/lsstuk/obs/vista/translators/vircam.py``), which recognises files
 with ``INSTRUME`` = ``VIRCAM``. The main mappings are:
 
-=========================  ========================================
+=========================  =============================================
 Observation property       VIRCAM header
-=========================  ========================================
+=========================  =============================================
 ``observation_id``         ``ESO DET EXP NO``
 ``detector_num``           ``ESO DET CHIP NO``
 ``exposure_time``          ``EXPTIME``
 ``datetime_begin``         ``DATE-OBS``
 ``boresight_rotation``     ``ESO TEL POSANG``
+``altaz_begin``            ``ESO TEL ALT``, ``ESO TEL AZ`` + 180°
+``boresight_airmass``      mean of ``ESO TEL AIRM START``/``END``
+``location``               ``ESO TEL GEOLAT``/``GEOLON``/``GEOELEV``
 ``temperature``            ``ESO INS THERMAL AMB MEAN``
-``physical_filter``        ``VIRCAM-`` + ``FILTER``, e.g. ``VIRCAM-J``
-=========================  ========================================
+``physical_filter``        ``VIRCAM-`` + ``ESO INS FILT1 NAME``
+=========================  =============================================
+
+ESO measures azimuth from south through west, so 180° is added to give the
+usual north-through-east azimuth. The filter falls back to ``FILTER``, then to
+the name of the CASU flat (``FLATCOR``). Detectors are named ``ccd1`` to
+``ccd16``, as in the camera definition.
 
 The camera
 ----------
@@ -55,8 +64,11 @@ The camera is defined in ``camera/vircam.yaml``, built by the notebook
 ``camera/1_Build_detectors.ipynb``. It has 16 detectors, ``ccd1`` to
 ``ccd16`` (ids 1–16), each read as a single amplifier. Gains, read noise and
 saturation levels come from CASU and are tabulated in ``camera/gain.csv``,
-``camera/readout_noise.csv`` and ``camera/saturation.csv``. CASU gains are
-inverted, because the Pipelines use ADU/e⁻ rather than e⁻/ADU.
+``camera/readout_noise.csv`` and ``camera/saturation.csv``. The gains are
+the CASU values in e⁻/ADU. The read noise in ``vircam.yaml`` is the CASU read
+noise divided by the gain, i.e. in ADU, although the Pipelines expect
+electrons; ``vircamIsr`` uses it in ADU when it rebuilds the variance from the
+confidence map.
 
 Filters
 -------

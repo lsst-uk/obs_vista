@@ -27,9 +27,8 @@ from .translators import VircamTranslator
 __all__ = ("VircamRawFormatter",)
 
 
-# The mapping of detector id to HDU in raw files for.
-# I am trying to move to retain 1 indexing
-# We try this first before scaning the HDUs manually.
+# The mapping of detector id to HDU in the CASU files (1-indexed, as the
+# detectors). We try this first before scanning the HDUs.
 detector_to_hdu = {
     1: 1,
     2: 2,
@@ -71,12 +70,12 @@ class VircamRawFormatter(FitsRawFormatterBase):
         return VIRCAM().getCamera()[id]
 
     def makeWcs(self, visitInfo, detector):
-        """Create a SkyWcs from information about the exposure.
-        Overide the default which uses visit info
-        Return the metadata-based SkyWcs (always created, so that
-        the relevant metadata keywords are stripped).
+        """Create the initial SkyWcs of a raw exposure.
 
-        Is geometry based WCS superior?
+        The WCS is built from the boresight and rotation angle in the
+        VisitInfo and the camera geometry. The CASU header WCS is always
+        read, so that its keywords are stripped from the metadata, but it is
+        only returned if ``useMetadataWcs`` is set in the code.
 
         Parameters
         ----------
@@ -115,26 +114,6 @@ class VircamRawFormatter(FitsRawFormatterBase):
             return self.makeRawSkyWcsFromBoresight(visitInfo.getBoresightRaDec(),
                                                visitInfo.getBoresightRotAngle(),
                                                detector)
-
-#     @classmethod
-#     def makeRawSkyWcsFromBoresight(cls, boresight, orientation, detector):
-#         """Class method to make a raw sky WCS from boresight and detector.
-#         Parameters
-#         ----------
-#         boresight : `lsst.geom.SpherePoint`
-#             The ICRS boresight RA/Dec
-#         orientation : `lsst.geom.Angle`
-#             The rotation angle of the focal plane on the sky.
-#         detector : `lsst.afw.cameraGeom.Detector`
-#             Where to get the camera geomtry from.
-#         Returns
-#         -------
-#         skyWcs : `~lsst.afw.geom.SkyWcs`
-#             Reversible mapping from pixel coordinates to sky coordinates.
-#         """
-#         #return createInitialSkyWcsFromBoresight(boresight, orientation, detector,
-#             flipX=cls.wcsFlipX)
-#         return self._createSkyWcsFromMetadata()
 
     def _scanHdus(self, filename, detectorId):
         """Scan through a file for the HDU containing data from one detector.
@@ -191,7 +170,6 @@ class VircamRawFormatter(FitsRawFormatterBase):
         filename = self._reader_path
         try:
             index = detector_to_hdu[detectorId]
-            #print('detectorId {} type'.format(detectorId),type(detectorId))
             metadata = lsst.afw.fits.readMetadata(filename, index)
             if metadata['ESO DET CHIP NO'] != detectorId:
                 # the detector->HDU mapping is different in this file: try scanning
@@ -204,23 +182,6 @@ class VircamRawFormatter(FitsRawFormatterBase):
             # if the file doesn't contain all the HDUs of "normal" files, try scanning
             return self._scanHdus(filename, detectorId)
 
-#     def readMetadata(self):
-#         #Currently hacking to merge in required primary keys
-#         filename = self.fileDescriptor.location.path
-#         index, metadata = self._determineHDU(self.dataId['detector'])
-#         #print("1",metadata)
-#         primaryMetadata=lsst.afw.fits.readMetadata(filename, 0)
-#         for k in ["ESO TEL POSANG","ESO INS THERMAL AMB MEAN","ESO TEL ALT","ESO TEL AZ"]:
-#             metadata.setFloat(
-#                 k,
-#                 primaryMetadata.get(k))
-#         astro_metadata_translator.fix_header(metadata,translator_class=VircamTranslator)
-#         #VircamTranslator.fix_header(metadata, self.dataId['instrument'], self.dataId['exposure'])#
-#         #print("2",metadata)
-#
-#         return metadata
-
-#Code above replaced by below from obs_lsst to use latest api
     def readMetadata(self):
         """Read all header metadata directly into a PropertyList.
         Specialist version since some of our data does not
@@ -240,12 +201,8 @@ class VircamRawFormatter(FitsRawFormatterBase):
         # Merge ourselves
         md = merge_headers([phdu, md],
                            mode="overwrite")
-        #fix_header(md)
         astro_metadata_translator.fix_header(md,translator_class=VircamTranslator)
-        #print('md:',md)
         return md
-
-
 
     def _createSkyWcsFromMetadata(self):
         # We need to know which direction the chip is "flipped" in order to

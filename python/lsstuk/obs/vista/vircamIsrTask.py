@@ -1,5 +1,4 @@
-#imports required by task definition - this cell should contain all the Python for the task 
-#such that it can be directly copied to obs_vista/python/lsst/obs/vista/vircamIsrTask.py
+"""Instrument signature removal for CASU-processed VISTA images."""
 from lsst.ip.isr.isrTask import IsrTask, IsrTaskConfig, IsrTaskConnections
 import lsst.pex.config as pexConfig
 import lsst.pipe.base as pipeBase
@@ -40,6 +39,12 @@ class VircamIsrConfig(IsrTaskConfig,
         default=False,
     )
     
+    noDataVariance = pexConfig.Field(
+        dtype=float,
+        doc="Variance given to pixels with zero confidence (no data), instead of infinity.",
+        default=1e30,
+    )
+
     updateVircamBBox = pexConfig.Field(
         dtype=bool,
         doc="Correct the BBox of the exposure to account for dithering for stack.",
@@ -50,10 +55,12 @@ class VircamIsrConfig(IsrTaskConfig,
         IsrTask.ConfigClass.setDefaults(self)
 
 class VircamIsrTask(IsrTask):
-    """Load a CASU confidence map and apply it to the variance plane
+    """ISR for CASU-processed VISTA images.
 
-    This is used to retarget the `isr` subtask in `ProcessCcdTask` when you prefer to use
-    the community pipeline instead of the LSST software stack to perform ISR on DECam images.
+    CASU has already removed the instrumental signature, so the standard ISR
+    steps are mostly turned off in the configuration. This task adds the
+    CASU confidence map: if ``doVircamConfidence`` is set, the variance plane
+    is rebuilt from it and low-confidence pixels are masked.
     """
     ConfigClass = VircamIsrConfig
     _DefaultName = "isr"
@@ -95,6 +102,10 @@ class VircamIsrTask(IsrTask):
     def vircamUpdateVariance(self, exposure, *, confidence=None):
         """Make a VIRCAM CASU based variance plane from the confidence map
 
+        Pixels with zero confidence have no data. Their variance is set to the
+        large, finite ``noDataVariance`` rather than infinity, and they are
+        masked NO_DATA as well as BAD.
+
         Parameters
         ----------
         exposure : `lsst.afw.image.Exposure`
@@ -118,13 +129,17 @@ class VircamIsrTask(IsrTask):
         #flip the confidence map to account for image flipping
         #NOTE: Flipping must be consistent with camera.yaml and rawFormatter
         conf=np.flipud(np.fliplr(conf))
-        effNum=expNum*conf/100 #effective exposure number
+        noData = ~(conf > 0)  # also catches NaN
+        # Effective number of exposures; 1 where there is no data, to avoid
+        # dividing by zero (those pixels are replaced below)
+        effNum = np.where(noData, 1.0, expNum*conf/100)
         #Apply CASU variance from confidence, image, sky in stages to optimise memory use
         var.array=(1+effNum)/effNum
         var.array*=readNoise**2
         var.array+=img.array/gain
         var.array+=sky/(effNum*gain)
         var.array/=effNum
+        var.array[noData] = self.config.noDataVariance
 
         self.log.info("VISTA: Effective exposure number reset using CASU confidence map." )
         
@@ -132,7 +147,9 @@ class VircamIsrTask(IsrTask):
         mask=exposure.getMask()
         #Mask all pixels with confidence below 20 as bad
         mask.array[conf<20]|=mask.getPlaneBitMask('BAD')
-        self.log.info("VISTA: Pixels with confidence <20% flagged BAD.")
+        mask.array[noData]|=mask.getPlaneBitMask('NO_DATA')
+        self.log.info("VISTA: Pixels with confidence <20% flagged BAD, %d with zero confidence NO_DATA.",
+                      int(noData.sum()))
 
 
 
